@@ -35,6 +35,7 @@
 </header>
 
 <main class="wrap">
+<p class="nosave" id="noSave" role="alert" hidden><b>Tus marcas no se están guardando.</b> Este navegador bloquea el almacenamiento (por ejemplo, en modo privado o con datos del sitio bloqueados). Abre la app en una ventana normal o instálala en la pantalla de inicio. Mientras tanto, usa <b>Exportar progreso</b> al final para no perder lo que marques.</p>
 <div id="gameView">
  <section class="hero" id="hero"></section>
 
@@ -86,6 +87,7 @@
  <h4>Tu progreso</h4>
  <p>Guarda una copia de tus marcas, pásalas a otro celular o navegador, o trae las que están guardadas en GitHub.</p>
  <div class="bkb"><button type="button" id="bkExp">Exportar progreso</button><button type="button" id="bkImp">Importar progreso</button><button type="button" id="bkSync">Sincronizar con GitHub</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+ <p class="bks" id="bkStore"></p>
  <p class="bkm" id="bkMsg" role="status" aria-live="polite"></p>
 </div>
 </footer>
