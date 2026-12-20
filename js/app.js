@@ -227,7 +227,19 @@ const GAMES=[
 
 // state
 let st={};try{st=JSON.parse(localStorage.getItem('pdx-switch')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('pdx-switch',JSON.stringify(st))}catch(e){}};
+// Guardado: escribe, vuelve a leer para comprobar y avisa en pantalla si el navegador no guarda.
+let saveOk=null,persistAsked=false;
+const save=()=>{let ok=false;try{const v=JSON.stringify(st);localStorage.setItem('pdx-switch',v);ok=localStorage.getItem('pdx-switch')===v}catch(e){}
+ saveOk=ok;storeStatus();
+ if(ok&&!persistAsked&&Object.keys(st.marks||{}).length){persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+ return ok};
+function storeStatus(){
+ const w=document.getElementById('noSave'),s=document.getElementById('bkStore');
+ if(w)w.hidden=saveOk!==false;
+ if(s){const n=Object.keys(st.marks||{}).length;s.textContent=saveOk===false?'⚠ Este navegador no está guardando tus marcas.':`✓ ${n} ${n===1?'marca guardada':'marcas guardadas'} en este dispositivo.`;s.classList.toggle('bad',saveOk===false)}
+}
+// Prueba al abrir: si no se puede escribir, se avisa antes de que marques nada.
+try{const k='pdx-test',v=String(Date.now());localStorage.setItem(k,v);saveOk=localStorage.getItem(k)===v;localStorage.removeItem(k)}catch(e){saveOk=false}
 st.marks=st.marks||{};
 let MIG=true;if(st.spoil===undefined)st.spoil=true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -369,6 +381,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#dex',list().map((m,i)=>({
  $('bkSync').onclick=()=>sync(true);
  try{const t=sessionStorage.getItem('pdx-bk-msg');if(t){sessionStorage.removeItem('pdx-bk-msg');msg(t)}}catch(_){}
  sync(false);
+ storeStatus();
 }
 go();
 }
