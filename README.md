@@ -29,6 +29,7 @@ js/app.js               Lógica de la app (pestañas, Pokédex, marcas, tabla de
 js/sw-register.js       Registra el service worker
 js/data/data.js         Datos de Pokémon y juegos
 js/data/loc_*.js        Ubicaciones por juego (BDSP, FRLG, Leyendas Arceus, Z-A, Espada/Escudo, Escarlata/Púrpura)
+progreso/progreso.json  Progreso sincronizado (respaldo exportado)
 sw.js                   Service worker (modo sin conexión); debe quedar en la raíz
 manifest.webmanifest    Nombre, colores e íconos para instalarla como app
 icons/                  Íconos
@@ -44,6 +45,9 @@ Para respaldarlas o pasarlas a otro dispositivo, ve al final de la página, a **
 
 - **Exportar progreso** descarga un archivo `pokedex-progreso-AAAA-MM-DD.json`.
 - **Importar progreso** lee ese archivo y lo **combina** con lo que ya tienes. Si un Pokémon está capturado en cualquiera de los dos, queda capturado, y no se borra ninguna marca.
+- **Sincronizar con GitHub** trae las marcas de `progreso/progreso.json` en este repo y las combina igual.
+
+La app revisa `progreso/progreso.json` cada vez que se abre con conexión. Si encuentra un respaldo nuevo (según su fecha `exportado`), lo combina solo. Como el repo es público, ese archivo también lo es.
 
 ## Fases
 
@@ -51,5 +55,6 @@ Para respaldarlas o pasarlas a otro dispositivo, ve al final de la página, a **
 2. **PWA:** instalable en el celular y usable sin conexión.
 3. **Datos:** exportar e importar el progreso.
 4. **Orden:** separar el CSS y el JS de `index.html`.
+5. **Sincronización:** traer el progreso guardado en el repo.
 
 El detalle de cada fase está en [CHANGELOG.md](CHANGELOG.md).

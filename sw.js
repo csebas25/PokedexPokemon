@@ -1,6 +1,6 @@
 // Service worker de Mi Pokédex Switch.
 // Sube VERSION cada vez que cambie la lista de archivos de APP para limpiar cachés viejas.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const APP = `pdx-app-${VERSION}`;
 const FONTS = 'pdx-fonts';
 
@@ -48,6 +48,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+
+  // Progreso sincronizado: siempre de la red, nunca de la caché.
+  if (url.pathname.includes('/progreso/')) return;
 
   // Páginas: red primero para recibir actualizaciones, caché si no hay conexión.
   if (req.mode === 'navigate') {
