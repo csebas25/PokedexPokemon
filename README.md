@@ -1,3 +1,31 @@
 # Pokédex Pokémon
 
 Pokédex personal para los juegos principales de Pokémon en Nintendo Switch.
+
+Por juego muestra la Pokédex regional con tipos, método de evolución y marcas de visto y capturado. Incluye una tabla de tipos con calculadora de debilidades, los líderes de gimnasio, el Alto Mando y el campeón (con equipos ocultos para evitar spoilers), y las mecánicas de cada juego, como la caza de shinies.
+
+## Usarla
+
+La app es un sitio estático: no necesita servidor, build ni dependencias.
+
+- **En línea:** con GitHub Pages activado, está en `https://csebas25.github.io/PokedexPokemon/`.
+- **En local:** abre `index.html` en el navegador.
+
+## Estructura
+
+| Archivo | Contenido |
+| --- | --- |
+| `index.html` | Interfaz, estilos y lógica de la app |
+| `data.js` | Datos de Pokémon y juegos |
+| `loc_*.js` | Ubicaciones por juego (BDSP, FRLG, Leyendas Arceus, Z-A, Espada/Escudo, Escarlata/Púrpura) |
+
+## Progreso
+
+Las marcas de visto y capturado se guardan en el navegador (`localStorage`, clave `pdx-switch`). Se guardan por dispositivo y por navegador, así que no se sincronizan entre ellos.
+
+## Fases
+
+1. **Base:** la app tal cual, publicada en GitHub Pages.
+2. **PWA:** instalable en el celular y usable sin conexión.
+3. **Datos:** exportar e importar el progreso.
+4. **Orden:** separar el CSS y el JS de `index.html`.
