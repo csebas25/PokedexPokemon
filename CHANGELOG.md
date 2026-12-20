@@ -1,5 +1,24 @@
 # Cambios
 
+## Modernización con Modern Web Guidance (diciembre de 2026)
+Auditoría con las guías oficiales de Modern Web Guidance 1.0 (Chrome, Edge, Firefox, MDN). Medido en Chrome a tamaño de celular, con la CPU 4 veces más lenta:
+
+| | Antes | Después |
+|---|---|---|
+| Respuesta al tocar un Pokémon (mediana / peor) | 220 / 256 ms | **56 / 112 ms** |
+| Salto de contenido al cargar (CLS) | 0,78 (malo) | **0** |
+| Foco del teclado después de marcar | se perdía | se mantiene |
+| Tarjetas `div role=button` con enlaces adentro | 400 | 0 |
+| El lector de pantalla dice si está visto o capturado | no | sí |
+
+- **Tarjetas** (`ui-components/card`, `accessibility`): el nombre es un `<button>` nativo cuya área cubre toda la tarjeta, y el enlace a WikiDex queda encima. El estado se lee con texto oculto (`.vh`). Ya no se necesita el manejador de teclado propio.
+- **Marcar sin redibujar todo** (`performance/interactions-in-complex-layouts`): solo se actualiza la tarjeta tocada; en modo sin spoilers, también las de su evolución directa. Además, `content-visibility:auto` en cada tarjeta.
+- **Carga sin saltos**: `<main aria-busy="true">` permanece oculto hasta que `app.js` termina de dibujar, y la fila de pestañas tiene su alto reservado.
+- **Interruptor de spoilers** (`forms/switch`): `role="switch"` + `aria-checked`, y el foco se conserva. El `<input switch>` nativo todavía no está en Chrome ni en Firefox, así que no se usó.
+- **Enlace "Saltar al contenido"** para teclado.
+- Probado y **descartado**: `font-size-adjust: from-font` (`visual-design/visually-stable-font-fallbacks`). Al heredarse, agrandaba los números que usan la fuente Chakra Petch.
+- `sw.js`: `VERSION` en `v5`.
+
 ## Fase 6: guardado seguro
 - Antes, si el navegador no dejaba guardar, el error se ignoraba sin decir nada y las marcas se perdían sin que lo notaras. Esto fue lo que pasó en la versión de Claude.
 - Ahora cada guardado se comprueba leyéndolo de vuelta.
