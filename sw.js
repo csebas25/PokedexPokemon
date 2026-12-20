@@ -1,19 +1,22 @@
 // Service worker de Mi Pokédex Switch.
 // Sube VERSION cada vez que cambie la lista de archivos de APP para limpiar cachés viejas.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP = `pdx-app-${VERSION}`;
 const FONTS = 'pdx-fonts';
 
 const ASSETS = [
   './',
   'index.html',
-  'data.js',
-  'loc_bdsp.js',
-  'loc_frlg.js',
-  'loc_pla.js',
-  'loc_za.js',
-  'loc_swsh.js',
-  'loc_sv.js',
+  'css/app.css',
+  'js/app.js',
+  'js/sw-register.js',
+  'js/data/data.js',
+  'js/data/loc_bdsp.js',
+  'js/data/loc_frlg.js',
+  'js/data/loc_pla.js',
+  'js/data/loc_za.js',
+  'js/data/loc_swsh.js',
+  'js/data/loc_sv.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
