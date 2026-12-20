@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<a class="skip" href="#main">Saltar al contenido</a>
 
 <header>
  <div class="wrap">
@@ -34,7 +35,8 @@
  </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1" aria-busy="true">
+<p class="vh" id="mkHint">Toca para cambiar entre sin marcar, visto y capturado.</p>
 <p class="nosave" id="noSave" role="alert" hidden><b>Tus marcas no se están guardando.</b> Este navegador bloquea el almacenamiento (por ejemplo, en modo privado o con datos del sitio bloqueados). Abre la app en una ventana normal o instálala en la pantalla de inicio. Mientras tanto, usa <b>Exportar progreso</b> al final para no perder lo que marques.</p>
 <div id="gameView">
  <section class="hero" id="hero"></section>

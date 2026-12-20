@@ -36,7 +36,7 @@ header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .spoil{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}
 .sw{width:52px;height:30px;border-radius:99px;border:0;background:#3a4440;position:relative;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.sw[aria-pressed=true]{background:var(--red)}.sw[aria-pressed=true]::after{left:25px}
+.sw[aria-checked=true]{background:var(--red)}.sw[aria-checked=true]::after{left:25px}
 .sec{margin:28px 0}
 .sech{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;border-bottom:3px solid var(--ink);padding-bottom:8px}
 .sech h3{font-size:clamp(24px,4vw,32px)}
@@ -50,7 +50,12 @@ header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .dex{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
 .ty{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 1px}.ty i{font-style:normal;color:#fff;font-size:12px;padding:1px 7px;border-radius:5px}.ty em{font-style:normal;font-size:12px;color:var(--mut)}
 .mon small.ev{color:var(--ink);opacity:.8}
-.mon{cursor:pointer}.mon:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.mon{position:relative}
+.mon .mk{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;cursor:pointer;align-self:flex-start}
+.mon .mk::after{content:"";position:absolute;inset:0;z-index:1}
+.mon .mk:focus-visible{outline:none}
+.mon:has(.mk:focus-visible){outline:3px solid var(--y);outline-offset:2px}
+.mon a{position:relative;z-index:2}
 .mon small.vx{color:#fff;background:var(--red);border-radius:5px;padding:1px 6px;align-self:flex-start;margin-top:3px}
 .mon small.cp{color:var(--ink);margin-top:3px}
 .mon a.wk{font-size:12px;color:light-dark(#1f5fbf,#7fb0ff);margin-top:4px;padding:4px 0}
@@ -118,3 +123,14 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 40px;border-top:1px solid 
 .mx .corner{background:transparent;color:var(--mut);writing-mode:horizontal-tb;transform:none;font-size:12px;height:auto}
 .nosave{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff1f1,#2a1517);border:2px solid var(--red);font-size:14px}
 .bks{margin:10px 0 0!important;font-size:14px;color:var(--ink)!important}.bks.bad{color:var(--red)!important;font-weight:700}
+
+/* Modern Web Guidance: accessibility (texto solo para lectores de pantalla + enlace para saltar al contenido) */
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--y);color:#111;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip:focus-visible{top:calc(8px + env(safe-area-inset-top))}
+#main:focus{outline:none}
+/* Modern Web Guidance: performance/interactions-in-complex-layouts + defer-rendering-heavy-content */
+.mon{content-visibility:auto;contain-intrinsic-size:auto none auto 76px}
+/* Evita el salto al cargar (CLS): no mostrar el contenido hasta que app.js lo dibuje, y reservar la fila de pestañas */
+main[aria-busy=true]{visibility:hidden}
+.tabs{min-height:44px}

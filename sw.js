@@ -1,6 +1,6 @@
 // Service worker de Mi Pokédex Switch.
 // Sube VERSION cada vez que cambie la lista de archivos de APP para limpiar cachés viejas.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const APP = `pdx-app-${VERSION}`;
 const FONTS = 'pdx-fonts';
 

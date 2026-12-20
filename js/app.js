@@ -244,6 +244,7 @@ st.marks=st.marks||{};
 let MIG=true;if(st.spoil===undefined)st.spoil=true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(MIG){const nm={};for(const k in st.marks){const p=k.split('/');if(p.length===3&&/^\d+$/.test(p[2])){const g=GAMES.find(x=>x.id===p[0]),d=g&&g.dex.find(x=>x[0]===p[1]);if(d){const a=Array.isArray(d[1])?d[1]:S(d[1]),sl=a[+p[2]];if(sl){const nk=p[0]+'/'+sl;nm[nk]=Math.max(nm[nk]||0,st.marks[k])}}}else nm[k]=st.marks[k]}st.marks=nm;save()}
+let DX=null; // tarjetas de la Pokédex visible: permite actualizar una sola sin redibujar todo
 let G=GAMES[0],sub=0,revealed=new Set(),all=false,post=false;
 
 const $=i=>document.getElementById(i);
@@ -258,11 +259,11 @@ function key(i){return G.id+'/'+list()[i]}
 function hero(){
  gameSets();const tot=SP.size,c=CP.size,s=MK.size-CP.size;
  $('hero').innerHTML=`<div><h2>${esc(G.name)}</h2><p class="meta">${G.year} · ${esc(G.region)} · ${esc(G.gen)}</p><div class="chips">${G.chips.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
- <div class="spoil"><button class="sw" id="spBtn" aria-pressed="${st.spoil}" aria-label="Modo sin spoilers"></button><span><b>Modo sin spoilers</b><br><span style="color:var(--mut)">Oculta los Pokémon que aún no has marcado</span></span></div></div>
+ <div class="spoil"><button type="button" class="sw" id="spBtn" role="switch" aria-checked="${!!st.spoil}" aria-labelledby="spLbl" aria-describedby="spDesc"></button><span><b id="spLbl">Modo sin spoilers</b><br><span id="spDesc" style="color:var(--mut)">Oculta los Pokémon que aún no has marcado</span></span></div></div>
  <div class="screen"><div class="lbl">Capturados en ${esc(G.tab)}</div><div class="big">${c}<span style="font-size:.45em;opacity:.7"> / ${tot}</span></div>
  <div class="bar"><i style="width:${tot?Math.round(c/tot*100):0}%"></i></div>
  <div class="trio"><span><b>${s}</b>vistos</span><span><b>${tot-c-s}</b>por descubrir</span><span><b>${G.dex.length}</b>Pokédex</span></div></div>`;
- $('spBtn').onclick=()=>{st.spoil=!st.spoil;save();hero();dex()};
+ $('spBtn').onclick=()=>{st.spoil=!st.spoil;save();hero();dex();$('spBtn').focus()};
 }
 function dex(){
  $('dexsub').innerHTML=G.dex.length>1?G.dex.map((d,i)=>`<button data-i="${i}" aria-pressed="${i===sub}">${esc(d[0])}</button>`).join(''):'';
@@ -274,11 +275,17 @@ function dex(){
  if(VR){if(!vf.options.length)vf.innerHTML=`<option value="">Ambas versiones</option><option value="a">Solo ${esc(VR.v[0])}</option><option value="b">Solo ${esc(VR.v[1])}</option>`;vf.hidden=false}else{vf.hidden=true;vf.innerHTML=''}
  const VA=VR?new Set(VR.a.split(' ')):null,VB=VR?new Set(VR.b.split(' ')):null,vv=VR?vf.value:'';
  const q=$('q').value.trim().toLowerCase(),arr=list(),pv=L?rt.value:'';
- const html=arr.map((m,i)=>{const k=key(i),v=st.marks[k]||0,hid=st.spoil&&!v,nm=nice(m);
+ // Cada tarjeta: un <button> nativo (el nombre) cuyo área se estira a toda la tarjeta; el enlace a WikiDex queda encima.
+ // Modern Web Guidance: ui-components/card (stretched target) + accessibility (native button, visually hidden state).
+ const ST=['sin marcar','visto','capturado'];
+ const card=i=>{const m=arr[i],k=key(i),v=st.marks[k]||0,hid=st.spoil&&!v,nm=nice(m),no=String(i+1).padStart(3,'0');
   const lc=L?L[i]:'';if(pv&&!inPlace(lc,pv))return '';
   const ex=VA?(VA.has(m)?VR.v[0]:VB.has(m)?VR.v[1]:''):'';if(vv&&!(vv==='a'?VA.has(m):VB.has(m)))return '';const cap=(window.PD.CAP[G.id]||{})[m]||(G.noLoc&&L&&!lc&&!(PREV[m]&&SP.has(PREV[m][0]))?G.noLoc:'');
   if(q&&(hid||!nm.toLowerCase().includes(q))&&!(lc&&lc.toLowerCase().includes(q)))return '';
-  return `<div role="button" tabindex="0" class="mon ${v===2?'c':v===1?'s':''} ${hid?'h':''}" data-k="${k}"><span class="n">${String(i+1).padStart(3,'0')}</span><span class="tx"><span class="nm">${hid?'???':esc(nm)}</span>${hid?'':`<span class="ty">${typesOf(m).map(chip).join('')}${G.id in window.PD.ALT&&window.PD.ALT[G.id][m]?`<em>${window.PD.ALTNAME[G.id]}:</em>${window.PD.ALT[G.id][m].split(',').map(chip).join('')}`:''}</span>`}${hid?'':(e=>e?`<small class="ev">${esc(e)}</small>`:'')(evo(m))}${lc?`<small>${esc(lc)}</small>`:''}${ex?`<small class="vx">Exclusivo de ${esc(ex)}</small>`:''}${cap&&!hid?`<small class="cp">★ ${esc(cap)}</small>`:''}${hid?'':`<a class="wk" href="https://www.wikidex.net/wiki/${encodeURIComponent(nm.replace(/ /g,'_'))}" target="_blank" rel="noopener">Ubicaciones en WikiDex ↗</a>`}</span><span class="dot"></span></div>`}).join('');
+  return `<div class="mon ${v===2?'c':v===1?'s':''} ${hid?'h':''}" data-k="${k}" data-i="${i}"><span class="n" aria-hidden="true">${no}</span><span class="tx"><button type="button" class="nm mk" aria-describedby="mkHint"><span class="vh">N.º ${no}: </span>${hid?'???<span class="vh"> (oculto)</span>':esc(nm)}<span class="vh">, ${ST[v]}</span></button>${hid?'':`<span class="ty">${typesOf(m).map(chip).join('')}${G.id in window.PD.ALT&&window.PD.ALT[G.id][m]?`<em>${window.PD.ALTNAME[G.id]}:</em>${window.PD.ALT[G.id][m].split(',').map(chip).join('')}`:''}</span>`}${hid?'':(e=>e?`<small class="ev">${esc(e)}</small>`:'')(evo(m))}${lc?`<small>${esc(lc)}</small>`:''}${ex?`<small class="vx">Exclusivo de ${esc(ex)}</small>`:''}${cap&&!hid?`<small class="cp">★ ${esc(cap)}</small>`:''}${hid?'':`<a class="wk" href="https://www.wikidex.net/wiki/${encodeURIComponent(nm.replace(/ /g,'_'))}" target="_blank" rel="noopener">Ubicaciones en WikiDex<span class="vh"> de ${esc(nm)}</span> ↗</a>`}</span><span class="dot" aria-hidden="true"></span></div>`};
+ const idx=new Map(arr.map((m,i)=>[m,i]));
+ DX={card,idx,arr};
+ const html=arr.map((m,i)=>card(i)).join('');
  $('dex').innerHTML=html||'<p class="empty">Nada por aquí. Con el modo sin spoilers solo se buscan Pokémon que ya marcaste.</p>';
 }
 function boss(){
@@ -310,8 +317,14 @@ function go(){
  $('tabs').innerHTML=GAMES.map(g=>`<a href="#${g.id}" ${g===G?'aria-current="page"':''}>${esc(g.tab)}</a>`).join('')+'<a href="#tipos">Tabla de tipos</a>';
  hero();dex();boss();mech();
 }
-$('dex').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mon')){e.preventDefault();e.target.click()}});
-$('dex').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('.mon');if(!b)return;const k=b.dataset.k,v=((st.marks[k]||0)+1)%3;if(v)st.marks[k]=v;else delete st.marks[k];save();dex();hero()});
+// Marcar: actualiza solo la tarjeta tocada (y, en modo sin spoilers, las de su línea evolutiva directa),
+// en vez de redibujar cientos de tarjetas. Mantiene el foco del teclado. (Modern Web Guidance: performance/INP)
+$('dex').addEventListener('click',e=>{const b=e.target.closest('.mk');if(!b||!DX)return;const c=b.closest('.mon'),k=c.dataset.k,i=+c.dataset.i,had=document.activeElement===b;
+ const v=((st.marks[k]||0)+1)%3;if(v)st.marks[k]=v;else delete st.marks[k];save();gameSets();
+ const m=DX.arr[i],ids=new Set([i]);if(st.spoil){const p=PREV[m];if(p&&DX.idx.has(p[0]))ids.add(DX.idx.get(p[0]));for(const [n] of NEXT[m]||[])if(DX.idx.has(n))ids.add(DX.idx.get(n))}
+ for(const j of ids){const el=$('dex').querySelector(`.mon[data-i="${j}"]`);if(!el)continue;const h=DX.card(j);if(!h){el.remove();continue}
+  const t=document.createElement('template');t.innerHTML=h;const n=t.content.firstElementChild;el.replaceWith(n);if(j===i&&had)n.querySelector('.mk').focus({preventScroll:true})}
+ hero()});
 $('dexsub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sub=+b.dataset.i;dex()});
 $('q').addEventListener('input',dex);$('rt').addEventListener('change',dex);$('vf').addEventListener('change',dex);
 $('boss').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;revealed.add(b.dataset.r);boss()});
@@ -384,4 +397,5 @@ addEventListener('claude:export',e=>e.detail.setRows('#dex',list().map((m,i)=>({
  storeStatus();
 }
 go();
+document.getElementById('main').removeAttribute('aria-busy'); // ya está dibujado: mostrarlo (evita saltos al cargar)
 }
