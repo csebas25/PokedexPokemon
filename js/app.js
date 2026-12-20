@@ -320,9 +320,17 @@ function calc(){const a=$('t1').value,b=$('t2').value&&$('t2').value!==a?$('t2')
 $('t1').addEventListener('change',calc);$('t2').addEventListener('change',calc);
 addEventListener('hashchange',()=>{go();document.querySelector('.tabs [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'})});
 addEventListener('claude:export',e=>e.detail.setRows('#dex',list().map((m,i)=>({'#':i+1,'Pokémon':nice(m),'Dónde':G.dex[sub][2]?.[i]||'','Estado':['—','Visto','Capturado'][st.marks[key(i)]||0]}))));
-// respaldo: exportar e importar progreso
+// respaldo: exportar, importar y sincronizar progreso
 {
  const msg=t=>{$('bkMsg').textContent=t};
+ const pl=(n,a,b)=>n===1?a:b;
+ // Saca las marcas válidas de un respaldo (formato exportado o contenido crudo de localStorage).
+ const marksOf=d=>{const src=d&&d.app==='pdx-switch'&&d.datos?d.datos:d;const m=src&&src.marks;
+  if(!m||typeof m!=='object'||Array.isArray(m))return null;
+  return Object.entries(m).filter(([k,v])=>typeof k==='string'&&k.includes('/')&&(v===1||v===2))};
+ // Combina sin borrar nada: gana la marca más alta.
+ const merge=ok=>{let c=0;for(const [k,v] of ok){if(v>(st.marks[k]||0)){st.marks[k]=v;c++}}if(c)save();return c};
+ const reloadWith=t=>{try{sessionStorage.setItem('pdx-bk-msg',t)}catch(_){}location.reload()};
  $('bkExp').onclick=()=>{
   const n=Object.keys(st.marks).length;
   const data={app:'pdx-switch',formato:1,exportado:new Date().toISOString(),datos:st};
@@ -330,24 +338,37 @@ addEventListener('claude:export',e=>e.detail.setRows('#dex',list().map((m,i)=>({
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='pokedex-progreso-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  msg(`Exportado: ${n} marca${n===1?'':'s'}.`);
+  msg(`Exportado: ${n} ${pl(n,'marca','marcas')}.`);
  };
  $('bkImp').onclick=()=>$('bkFile').click();
  $('bkFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   let d;try{d=JSON.parse(await f.text())}catch(_){msg('Ese archivo no es un respaldo válido.');return}
-  const src=d&&d.app==='pdx-switch'&&d.datos?d.datos:d;
-  const m=src&&src.marks;
-  if(!m||typeof m!=='object'||Array.isArray(m)){msg('Ese archivo no tiene marcas de la Pokédex.');return}
-  const ok=Object.entries(m).filter(([k,v])=>typeof k==='string'&&k.includes('/')&&(v===1||v===2));
+  const ok=marksOf(d);
+  if(!ok){msg('Ese archivo no tiene marcas de la Pokédex.');return}
   if(!ok.length){msg('El respaldo está vacío: no hay nada que importar.');return}
-  if(!confirm(`Importar ${ok.length} marca${ok.length===1?'':'s'}?\n\nSe combinan con tu progreso actual: si un Pokémon está capturado en cualquiera de los dos, queda capturado. No se borra nada.`))return;
-  let nuevos=0;for(const [k,v] of ok){const cur=st.marks[k]||0;if(v>cur){st.marks[k]=v;nuevos++}}
-  save();
-  try{sessionStorage.setItem('pdx-bk-msg',`Importado. ${nuevos} marca${nuevos===1?'':'s'} nueva${nuevos===1?'':'s'} o mejorada${nuevos===1?'':'s'}.`)}catch(_){}
-  location.reload();
+  if(!confirm(`Importar ${ok.length} ${pl(ok.length,'marca','marcas')}?\n\nSe combinan con tu progreso actual: si un Pokémon está capturado en cualquiera de los dos, queda capturado. No se borra nada.`))return;
+  const c=merge(ok);
+  reloadWith(`Importado. ${c} ${pl(c,'marca nueva o mejorada','marcas nuevas o mejoradas')}.`);
  };
+ // Sincronización con el repo: lee progreso/progreso.json (publicado junto a la app en GitHub Pages).
+ // Se aplica sola una vez por cada respaldo nuevo (según su fecha "exportado"); el botón la fuerza.
+ const SYNC='pdx-sync';
+ const sync=async manual=>{
+  if(location.protocol==='file:'){if(manual)msg('La sincronización solo funciona desde el sitio publicado.');return}
+  let d;try{const r=await fetch('progreso/progreso.json',{cache:'no-store'});if(!r.ok)throw r.status;d=await r.json()}
+  catch(e){if(manual)msg(e===404?'Todavía no hay progreso en GitHub.':'No se pudo leer el progreso de GitHub. ¿Tienes conexión?');return}
+  const ok=marksOf(d);if(!ok){if(manual)msg('El progreso de GitHub no es válido.');return}
+  const at=String(d.exportado||'');let last='';try{last=localStorage.getItem(SYNC)||''}catch(_){}
+  if(!manual&&at&&at===last)return;
+  const c=merge(ok);try{localStorage.setItem(SYNC,at)}catch(_){}
+  const when=at?new Date(at).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'';
+  const t=`Sincronizado con GitHub${when?' (respaldo del '+when+')':''}: ${c} ${pl(c,'marca nueva o mejorada','marcas nuevas o mejoradas')}.`;
+  if(c)reloadWith(t);else if(manual)msg(t);
+ };
+ $('bkSync').onclick=()=>sync(true);
  try{const t=sessionStorage.getItem('pdx-bk-msg');if(t){sessionStorage.removeItem('pdx-bk-msg');msg(t)}}catch(_){}
+ sync(false);
 }
 go();
 }

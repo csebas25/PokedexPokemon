@@ -1,5 +1,12 @@
 # Cambios
 
+## Fase 5: sincronización con GitHub
+- La app lee `progreso/progreso.json` desde el sitio publicado y lo **combina** con el progreso local: gana la marca más alta y no se borra nada.
+- Se aplica sola una vez por cada respaldo nuevo (compara la fecha `exportado`). El botón **Sincronizar con GitHub** la fuerza.
+- El service worker nunca guarda en caché `progreso/`, así que siempre se lee la versión más reciente. `VERSION` pasa a `v3`.
+- Se reutiliza la misma lógica de combinación de la fase 3.
+- La versión de la app en Claude ahora tiene **Enviar a Claude** y **Descargar archivo**, para pasar las marcas hechas ahí.
+
 ## Fase 4: orden del código
 - `index.html` pasó de ~87 KB a ~5 KB: ahora solo tiene la estructura.
 - Los 7 bloques `<style>` se juntaron, en el mismo orden, en `css/app.css`.
