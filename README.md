@@ -18,18 +18,23 @@ La app es un sitio estático: no necesita servidor, build ni dependencias.
 
 Después de abrirla una vez con conexión, funciona sin internet. Cuando subas cambios, la app los descarga la siguiente vez que la abras con conexión.
 
-Si cambias la lista de archivos de la app, sube `VERSION` en `sw.js` para que se limpie la caché vieja.
+Si agregas, quitas o renombras archivos, actualiza la lista `ASSETS` y sube `VERSION` en `sw.js` para que se limpie la caché vieja.
 
 ## Estructura
 
-| Archivo | Contenido |
-| --- | --- |
-| `index.html` | Interfaz, estilos y lógica de la app |
-| `data.js` | Datos de Pokémon y juegos |
-| `loc_*.js` | Ubicaciones por juego (BDSP, FRLG, Leyendas Arceus, Z-A, Espada/Escudo, Escarlata/Púrpura) |
-| `manifest.webmanifest` | Nombre, colores e íconos para instalarla como app |
-| `sw.js` | Service worker: guarda la app en caché para usarla sin conexión |
-| `icons/` | Íconos de la app |
+```
+index.html              Estructura de la página (HTML)
+css/app.css             Todos los estilos
+js/app.js               Lógica de la app (pestañas, Pokédex, marcas, tabla de tipos, respaldo)
+js/sw-register.js       Registra el service worker
+js/data/data.js         Datos de Pokémon y juegos
+js/data/loc_*.js        Ubicaciones por juego (BDSP, FRLG, Leyendas Arceus, Z-A, Espada/Escudo, Escarlata/Púrpura)
+sw.js                   Service worker (modo sin conexión); debe quedar en la raíz
+manifest.webmanifest    Nombre, colores e íconos para instalarla como app
+icons/                  Íconos
+```
+
+Los scripts se cargan en orden al final de `index.html`: primero `js/data/*.js` y después `js/app.js`. No uses `defer` ni `type="module"` sin revisar ese orden.
 
 ## Progreso
 
@@ -46,3 +51,5 @@ Para respaldarlas o pasarlas a otro dispositivo, ve al final de la página, a **
 2. **PWA:** instalable en el celular y usable sin conexión.
 3. **Datos:** exportar e importar el progreso.
 4. **Orden:** separar el CSS y el JS de `index.html`.
+
+El detalle de cada fase está en [CHANGELOG.md](CHANGELOG.md).
