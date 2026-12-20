@@ -11,6 +11,15 @@ La app es un sitio estático: no necesita servidor, build ni dependencias.
 - **En línea:** con GitHub Pages activado, está en `https://csebas25.github.io/PokedexPokemon/`.
 - **En local:** abre `index.html` en el navegador.
 
+### Instalarla en el celular
+
+- **Android (Chrome):** abre el link, menú ⋮ → *Instalar app* (o *Agregar a la pantalla principal*).
+- **iPhone (Safari):** abre el link, botón Compartir → *Agregar a inicio*.
+
+Después de abrirla una vez con conexión, funciona sin internet. Cuando subas cambios, la app los descarga la siguiente vez que la abras con conexión.
+
+Si cambias la lista de archivos de la app, sube `VERSION` en `sw.js` para que se limpie la caché vieja.
+
 ## Estructura
 
 | Archivo | Contenido |
@@ -18,6 +27,9 @@ La app es un sitio estático: no necesita servidor, build ni dependencias.
 | `index.html` | Interfaz, estilos y lógica de la app |
 | `data.js` | Datos de Pokémon y juegos |
 | `loc_*.js` | Ubicaciones por juego (BDSP, FRLG, Leyendas Arceus, Z-A, Espada/Escudo, Escarlata/Púrpura) |
+| `manifest.webmanifest` | Nombre, colores e íconos para instalarla como app |
+| `sw.js` | Service worker: guarda la app en caché para usarla sin conexión |
+| `icons/` | Íconos de la app |
 
 ## Progreso
 
