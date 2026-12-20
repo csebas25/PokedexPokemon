@@ -25,6 +25,8 @@ También tiene una tabla de tipos con calculadora de debilidades.
 - Antes de meter en HTML cualquier texto que venga de datos o archivos, escápalo con `esc()`.
 - Fuentes: Google Fonts (Chakra Petch y Rubik). Sin conexión se usan las del sistema.
 - Responsive y pensado primero para celular. Los botones miden al menos 44 px de alto. Soporta modo claro y oscuro con `light-dark()`.
+- **Modern Web Guidance**: antes de tocar HTML, CSS o JS de interfaz, consulta las guías (`npx -y modern-web-guidance@latest search "<consulta>"`). Si npm está bloqueado en la sesión, clona `https://github.com/GoogleChrome/modern-web-guidance` y lee `skills/modern-web-guidance/guides/`. El escáner `legacy-scan` necesita npm (ts-morph, linkedom).
+- **Política de navegadores:** se permiten funciones *Baseline Newly available* si degradan bien sin ellas (como `content-visibility` o `:has()`). Nada de polyfills ni dependencias externas. Si una función todavía no está en Chrome y Safari (por ejemplo, `<input switch>`), usa la alternativa con ARIA.
 
 ## Estructura
 
@@ -50,6 +52,11 @@ CHANGELOG.md            Historial por fase
   - Otros campos: `places`, `rr`, `groups` (líderes, Alto Mando, campeón, creados con `L(nombre, tipo, lugar, equipo, nombreEn, extra)`), `odds`, `feat`, `extra`, `iris`, `locNote`, `noteBoss`, `items`, `title`.
 - **`DEX`**: listas regionales extra (Galar, Isla Armadura, Corona Nieves, Sinnoh, Hisui, Paldea, Kitakami, Arándano, Lumiose, etc.).
 - **Render**: `go()` lee el `#hash` (`#swsh`, `#tipos`…) y llama a `hero()`, `dex()`, `boss()` y `mech()`. La tabla de tipos usa `types()` y `calc()`.
+- **Tarjetas de la Pokédex**: `dex()` define `card(i)` y la guarda en `DX` (junto con `idx` y `arr`).
+  - Al tocar un Pokémon se reemplaza solo esa tarjeta (y, en modo sin spoilers, las de su evolución directa). No vuelvas a redibujar toda la lista al marcar: pasaría de ~56 ms a ~220 ms por toque.
+  - Estructura: `.mon` es un `div` no interactivo; `.mk` es el `<button>` (el nombre) con un `::after` que cubre la tarjeta (`z-index:1`); los enlaces van con `z-index:2`. Cualquier hijo con `opacity` o `transform` crea su propia capa, así que mantén esos `z-index`.
+  - El estado para lectores de pantalla va en `<span class="vh">`.
+- **Carga**: `<main aria-busy="true">` está oculto por CSS hasta que `app.js` termina el primer `go()`. Así se evita un CLS de 0,78.
 - **Nombres**: `nice(especie)` usa `PD.ES`, luego `FIX`, y si no hay nada, capitaliza.
 - **Tipos**: códigos de dos letras: `no fu ag pl el hi lu ve ti vo ps bi ro fa dr si ac ha`. `TN` los traduce a nombres, `TC` a colores y `EF` a la efectividad.
 
@@ -72,7 +79,7 @@ CHANGELOG.md            Historial por fase
 - Al instalar guarda en caché todo lo que está en `ASSETS`.
 - La página usa red primero, con la caché como respaldo. JS e íconos salen de la caché y se actualizan en segundo plano. Las fuentes de Google usan caché primero.
 - `progreso/` va siempre a la red y nunca se guarda en caché.
-- **Regla:** si agregas, quitas o renombras un archivo de la app, actualiza `ASSETS` **y sube `VERSION`** (va en `v4`). Si cambias el contenido de un archivo, también conviene subir `VERSION`, para que los celulares con la app instalada lo bajen pronto.
+- **Regla:** si agregas, quitas o renombras un archivo de la app, actualiza `ASSETS` **y sube `VERSION`** (va en `v5`). Si cambias el contenido de un archivo, también conviene subir `VERSION`, para que los celulares con la app instalada lo bajen pronto.
 
 ## Cómo trabajar
 
@@ -86,7 +93,8 @@ CHANGELOG.md            Historial por fase
   - que no haya errores de JS y que todas las pestañas carguen;
   - si tocaste el progreso: marcar, cerrar el navegador por completo (perfil persistente) y reabrir;
   - si tocaste el service worker: recargar sin conexión;
-  - en refactors: comparar el HTML y una captura de pantalla contra `main`.
+  - en refactors: comparar el HTML y una captura de pantalla contra `main`. Para capturas de página completa, desactiva `content-visibility` (`.mon{content-visibility:visible!important}`), porque las tarjetas fuera de pantalla tienen una altura estimada.
+  - en rendimiento: Chrome con `Emulation.setCPUThrottlingRate` en 4 y Event Timing, tocando tarjetas en la Pokédex nacional de Espada/Escudo (400).
 
 ## Historial resumido
 
@@ -99,6 +107,8 @@ CHANGELOG.md            Historial por fase
 | 5 | #5 | Sincronizar desde `progreso/progreso.json` |
 | 6 | #6 | Guardado verificado, aviso si no guarda, almacenamiento persistente |
 | — | #7 | Lleva las fases 2 a 6 a `main` |
+| — | #8 | `CLAUDE.md` |
+| — | #9 | Modernización con Modern Web Guidance: respuesta al tocar de 220 a 56 ms, CLS de 0,78 a 0, tarjetas accesibles |
 
 ## Pendientes e ideas
 
