@@ -62,4 +62,4 @@ La app revisa `progreso/progreso.json` cada vez que se abre con conexión. Si en
 5. **Sincronización:** traer el progreso guardado en el repo.
 6. **Guardado seguro:** comprobar cada guardado y avisar si el navegador no guarda.
 
-El detalle de cada fase está en [CHANGELOG.md](CHANGELOG.md).
+El detalle de cada fase está en [CHANGELOG.md](CHANGELOG.md). El contexto técnico para seguir trabajando (estructura, formatos de datos, reglas y cómo probar) está en [CLAUDE.md](CLAUDE.md).
