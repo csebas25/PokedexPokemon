@@ -163,6 +163,12 @@ header p{margin:2px 0 0;opacity:.9;font-size:15px}
 .iris h4{color:var(--glow);font-size:20px;margin:0 0 6px}
 .iris p{margin:6px 0;max-width:75ch}
 footer{color:var(--mut);font-size:13px;padding:24px 0 40px;border-top:1px solid var(--line);margin-top:30px}
+.bk{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink)}
+.bk h4{margin:0 0 4px;font-size:16px}.bk p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.bkb{display:flex;gap:8px;flex-wrap:wrap}
+.bkb button{border:1px solid var(--line);background:var(--bg);padding:10px 14px;border-radius:10px;min-height:44px;font-size:14px;font-weight:500}
+.bkb button:first-child{background:var(--red);border-color:var(--red2);color:#fff}
+.bkm{margin:10px 0 0!important;font-size:14px}.bkm:empty{display:none}
 </style>
  <section class="sec" id="mechsec">
   <div class="sech"><h3>Mecánicas y shinies</h3></div>
@@ -204,7 +210,14 @@ footer{color:var(--mut);font-size:13px;padding:24px 0 40px;border-top:1px solid 
  <p class="note" style="margin-top:10px">En Rojo Fuego/Verde Hoja (Gen. 3) el tipo Hada no existe y Acero también resiste Fantasma y Siniestro. Además, en esa generación un ataque es físico o especial según su tipo.</p>
 </section>
 </main>
-<footer class="wrap">Datos de Pokédex: PokéAPI. Equipos y niveles: Serebii, Bulbapedia y PokémonDB (primer combate y revanchas). Nombres de Pokémon en su forma internacional. Tus marcas se guardan solo en este navegador.</footer>
+<footer class="wrap">Datos de Pokédex: PokéAPI. Equipos y niveles: Serebii, Bulbapedia y PokémonDB (primer combate y revanchas). Nombres de Pokémon en su forma internacional. Tus marcas se guardan solo en este navegador.
+<div class="bk" id="bk">
+ <h4>Tu progreso</h4>
+ <p>Guarda una copia de tus marcas o pásalas a otro celular o navegador.</p>
+ <div class="bkb"><button type="button" id="bkExp">Exportar progreso</button><button type="button" id="bkImp">Importar progreso</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+ <p class="bkm" id="bkMsg" role="status" aria-live="polite"></p>
+</div>
+</footer>
 
 <script src="data.js"></script>
 <script src="loc_bdsp.js"></script>
@@ -535,6 +548,35 @@ function calc(){const a=$('t1').value,b=$('t2').value&&$('t2').value!==a?$('t2')
 $('t1').addEventListener('change',calc);$('t2').addEventListener('change',calc);
 addEventListener('hashchange',()=>{go();document.querySelector('.tabs [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'})});
 addEventListener('claude:export',e=>e.detail.setRows('#dex',list().map((m,i)=>({'#':i+1,'Pokémon':nice(m),'Dónde':G.dex[sub][2]?.[i]||'','Estado':['—','Visto','Capturado'][st.marks[key(i)]||0]}))));
+// respaldo: exportar e importar progreso
+{
+ const msg=t=>{$('bkMsg').textContent=t};
+ $('bkExp').onclick=()=>{
+  const n=Object.keys(st.marks).length;
+  const data={app:'pdx-switch',formato:1,exportado:new Date().toISOString(),datos:st};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='pokedex-progreso-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  msg(`Exportado: ${n} marca${n===1?'':'s'}.`);
+ };
+ $('bkImp').onclick=()=>$('bkFile').click();
+ $('bkFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(_){msg('Ese archivo no es un respaldo válido.');return}
+  const src=d&&d.app==='pdx-switch'&&d.datos?d.datos:d;
+  const m=src&&src.marks;
+  if(!m||typeof m!=='object'||Array.isArray(m)){msg('Ese archivo no tiene marcas de la Pokédex.');return}
+  const ok=Object.entries(m).filter(([k,v])=>typeof k==='string'&&k.includes('/')&&(v===1||v===2));
+  if(!ok.length){msg('El respaldo está vacío: no hay nada que importar.');return}
+  if(!confirm(`Importar ${ok.length} marca${ok.length===1?'':'s'}?\n\nSe combinan con tu progreso actual: si un Pokémon está capturado en cualquiera de los dos, queda capturado. No se borra nada.`))return;
+  let nuevos=0;for(const [k,v] of ok){const cur=st.marks[k]||0;if(v>cur){st.marks[k]=v;nuevos++}}
+  save();
+  try{sessionStorage.setItem('pdx-bk-msg',`Importado. ${nuevos} marca${nuevos===1?'':'s'} nueva${nuevos===1?'':'s'} o mejorada${nuevos===1?'':'s'}.`)}catch(_){}
+  location.reload();
+ };
+ try{const t=sessionStorage.getItem('pdx-bk-msg');if(t){sessionStorage.removeItem('pdx-bk-msg');msg(t)}}catch(_){}
+}
 go();
 }
 </script>

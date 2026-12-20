@@ -35,6 +35,11 @@ Si cambias la lista de archivos de la app, sube `VERSION` en `sw.js` para que se
 
 Las marcas de visto y capturado se guardan en el navegador (`localStorage`, clave `pdx-switch`). Se guardan por dispositivo y por navegador, así que no se sincronizan entre ellos.
 
+Para respaldarlas o pasarlas a otro dispositivo, ve al final de la página, a **Tu progreso**:
+
+- **Exportar progreso** descarga un archivo `pokedex-progreso-AAAA-MM-DD.json`.
+- **Importar progreso** lee ese archivo y lo **combina** con lo que ya tienes. Si un Pokémon está capturado en cualquiera de los dos, queda capturado, y no se borra ninguna marca.
+
 ## Fases
 
 1. **Base:** la app tal cual, publicada en GitHub Pages.
